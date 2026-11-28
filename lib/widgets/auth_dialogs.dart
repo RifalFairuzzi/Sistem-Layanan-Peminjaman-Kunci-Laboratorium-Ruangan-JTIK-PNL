@@ -484,7 +484,7 @@ class _RegisterDialogContentState extends State<_RegisterDialogContent> {
 
   final List<String> _prodiListMahasiswa = [
     'Teknologi Rekayasa Komputer Jaringan (TRKJ)',
-    'Teknologi Rekayasa Multimedia (TRM)',
+    'Teknologi Rekayasa Multimedia (TRMM)',
     'Teknologi Rekayasa Perangkat Lunak (TRPL)',
     'Teknik Informatika (TI)',
   ];

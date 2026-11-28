@@ -513,8 +513,12 @@ class _RosterDigitalWidgetState extends State<RosterDigitalWidget> {
   }
 
   Widget _buildDropdownClass() {
+    final availableClasses = RosterData.getClassesForProdi(_selectedProdi);
+    final effectiveClass = availableClasses.contains(_selectedClass) ? _selectedClass : availableClasses.first;
+
     return DropdownButtonFormField<String>(
-      initialValue: _selectedClass,
+      key: ValueKey('dropdown_class_${_selectedProdi}_$effectiveClass'),
+      initialValue: effectiveClass,
       decoration: InputDecoration(
         filled: true,
         fillColor: AppTheme.surfaceMuted,
@@ -528,7 +532,7 @@ class _RosterDigitalWidgetState extends State<RosterDigitalWidget> {
           borderSide: const BorderSide(color: AppTheme.borderLight),
         ),
       ),
-      items: RosterData.classes.map((cls) {
+      items: availableClasses.map((cls) {
         return DropdownMenuItem(
           value: cls,
           child: Text(cls, style: const TextStyle(fontSize: 12.5)),
