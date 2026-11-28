@@ -177,19 +177,20 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                           ),
                           const SizedBox(height: 56),
 
-                          // 2. 4 Pilar Keamanan JTIK
-                          WelcomeSecurityPillars(isMobile: isMobile),
-                          const SizedBox(height: 64),
-
-                          // 3. Alur Prosedur SOP Peminjaman (Maker-Checker 4 Tahap)
-                          WelcomeMakerCheckerWorkflow(isMobile: isMobile),
-                          const SizedBox(height: 64),
-
-                          // 4. Timeline Prosedur Registrasi Akun Mahasiswa & Dosen (FITUR BARU)
+                          // 2. Timeline Prosedur Pendaftaran & Aktivasi Akun (Mahasiswa, Dosen, Maker, Checker)
                           WelcomeRegistrationTimeline(
                             isMobile: isMobile,
                             onRegisterTap: _openRegister,
+                            onLoginTap: _openLogin,
                           ),
+                          const SizedBox(height: 56),
+
+                          // 3. 4 Pilar Keamanan JTIK
+                          WelcomeSecurityPillars(isMobile: isMobile),
+                          const SizedBox(height: 64),
+
+                          // 4. Alur Prosedur SOP Peminjaman (Maker-Checker 4 Tahap)
+                          WelcomeMakerCheckerWorkflow(isMobile: isMobile),
                           const SizedBox(height: 64),
 
                           // 5. Roster Digital Perkuliahan JTIK

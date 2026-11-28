@@ -6,11 +6,13 @@ import '../animated_widgets.dart';
 class WelcomeRegistrationTimeline extends StatefulWidget {
   final bool isMobile;
   final VoidCallback onRegisterTap;
+  final VoidCallback? onLoginTap;
 
   const WelcomeRegistrationTimeline({
     super.key,
     required this.isMobile,
     required this.onRegisterTap,
+    this.onLoginTap,
   });
 
   @override
@@ -20,41 +22,41 @@ class WelcomeRegistrationTimeline extends StatefulWidget {
 
 class _WelcomeRegistrationTimelineState
     extends State<WelcomeRegistrationTimeline> {
-  int _activePersona = 0; // 0: Mahasiswa, 1: Dosen
+  int _activePersona = 0; // 0: Mahasiswa, 1: Dosen, 2: Maker, 3: Checker
 
   final List<Map<String, dynamic>> _studentSteps = [
     {
       'step': '01',
-      'title': 'Formulir Registrasi Mahasiswa',
+      'title': 'Isi Formulir Mahasiswa',
       'desc':
-          'Input Nama Lengkap, NIM resmi (13 Digit), dan pilih Program Studi (TRKJ, TRMM, TI, atau TRPL) serta kata sandi.',
+          'Klik "Daftar Akun Baru", pilih peran Mahasiswa, lalu isi Nama, NIM (13 Digit), Program Studi (TRKJ/TRMM/TI/TRPL), dan kata sandi.',
       'icon': Icons.badge_rounded,
-      'tag': 'Data Mahasiswa',
+      'tag': 'Registrasi Mandiri',
       'color': AppTheme.primaryBlue,
     },
     {
       'step': '02',
       'title': 'Enkripsi & Status Pending',
       'desc':
-          'Kata sandi diamankan secara kriptografis. Akun terdaftar di sistem dengan status awal menunggu validasi berkas.',
+          'Kata sandi dienkripsi aman. Akun dibuat dengan status awal terkunci (Pending Verification) demi keamanan aset lab.',
       'icon': Icons.lock_clock_rounded,
       'tag': 'Keamanan Kripto',
       'color': const Color(0xFF0284C7),
     },
     {
       'step': '03',
-      'title': 'Verifikasi Petugas Maker',
+      'title': 'Validasi KTM di Loket Maker',
       'desc':
-          'Petugas 1 (Maker) memvalidasi keabsahan data NIM & kartu identitas mahasiswa untuk mencegah akun fiktif/anonim.',
+          'Tunjukkan KTM fisik ke Petugas 1 (Maker) di Loket Gedung JTIK. Petugas memverifikasi dan membuka kunci akun Anda.',
       'icon': Icons.how_to_reg_rounded,
-      'tag': 'Verifikasi Identitas',
+      'tag': 'Verifikasi Maker',
       'color': AppTheme.warning,
     },
     {
       'step': '04',
-      'title': 'Akun Aktif & Peminjaman Siap',
+      'title': 'Akun Aktif & Siap Pinjam',
       'desc':
-          'Akun aktif 100%! Mahasiswa dapat langsung mengajukan kunci lab sesuai roster digital kelas atau mode custom.',
+          'Dashboard terbuka otomatis! Mahasiswa dapat langsung meminjam kunci ruangan sesuai Roster Digital atau mode Custom.',
       'icon': Icons.task_alt_rounded,
       'tag': 'Akses Penuh',
       'color': AppTheme.success,
@@ -64,55 +66,167 @@ class _WelcomeRegistrationTimelineState
   final List<Map<String, dynamic>> _lecturerSteps = [
     {
       'step': '01',
-      'title': 'Formulir Registrasi Dosen',
+      'title': 'Isi Formulir Dosen / Pengajar',
       'desc':
-          'Input Nama Lengkap & Gelar Akademik, NIP (18 Digit) atau NIDN, serta pilih Homebase Jurusan / Laboratorium riset.',
+          'Klik "Daftar Akun Baru", pilih tab Dosen / Pengajar, isi Nama & Gelar Akademik, NIP (18 Digit) / NIDN, dan Homebase Lab.',
       'icon': Icons.school_rounded,
-      'tag': 'Data Dosen',
+      'tag': 'Registrasi Dosen',
       'color': const Color(0xFF7C3AED),
     },
     {
       'step': '02',
       'title': 'Pencatatan Otoritas Staf',
       'desc':
-          'Data pendidik dicatat dalam antrean supervisi akademik dengan proteksi transmisi TLS 1.3 dan enkripsi at-rest.',
+          'Identitas pendidik dicatat pada antrean verifikasi staf pengajar dengan pengamanan jalur transmisi TLS 1.3.',
       'icon': Icons.admin_panel_settings_rounded,
       'tag': 'Pencatatan Pendidik',
       'color': const Color(0xFF9333EA),
     },
     {
       'step': '03',
-      'title': 'Validasi NIP oleh Petugas Maker',
+      'title': 'Otorisasi oleh Maker / Kajur',
       'desc':
-          'Petugas Maker mengonfirmasi status kepegawaian staf pengajar aktif di lingkungan Jurusan TIK PNL.',
+          'Petugas Maker atau Ketua Jurusan mengonfirmasi status kepegawaian staf pengajar aktif di Jurusan TIK PNL.',
       'icon': Icons.verified_user_rounded,
       'tag': 'Otorisasi Staf',
       'color': AppTheme.warning,
     },
     {
       'step': '04',
-      'title': 'Hak Supervisi & Kunci Lab Aktif',
+      'title': 'Hak Supervisi & Kunci Lab',
       'desc':
-          'Dosen dapat mengawasi praktikum, mengakses ruangan laboratorium riset, dan menyetujui aktivitas riset mahasiswa.',
+          'Dosen aktif dapat mengakses lab riset, mengawasi jadwal praktikum, dan meminjam kunci ruangan laboratorium.',
       'icon': Icons.vpn_key_rounded,
       'tag': 'Akses Riset & Lab',
       'color': AppTheme.success,
     },
   ];
 
+  final List<Map<String, dynamic>> _makerSteps = [
+    {
+      'step': '01',
+      'title': 'Penunjukan Resmi Kajur',
+      'desc':
+          'Akun Petugas 1 (Maker / Staf Loket) tidak didaftarkan publik, melainkan ditunjuk & diregistrasikan oleh Ketua Jurusan (Super Admin).',
+      'icon': Icons.assignment_ind_rounded,
+      'tag': 'Otoritas Khusus',
+      'color': const Color(0xFFD97706),
+    },
+    {
+      'step': '02',
+      'title': 'Login Gatekeeper Tahap 1',
+      'desc':
+          'Petugas Maker masuk melalui tombol "Masuk ke Sistem" dengan memilih role Petugas Maker dan NIP/ID Pegawai resmi.',
+      'icon': Icons.login_rounded,
+      'tag': 'Autentikasi Petugas',
+      'color': const Color(0xFFB45309),
+    },
+    {
+      'step': '03',
+      'title': 'Verifikasi Akun & Berkas',
+      'desc':
+          'Memeriksa kesesuaian KTM mahasiswa/dosen pendaftar baru serta menyaring permohonan peminjaman agar tidak bentrok roster.',
+      'icon': Icons.fact_check_rounded,
+      'tag': 'Tugas Loket (Maker)',
+      'color': AppTheme.primaryBlue,
+    },
+    {
+      'step': '04',
+      'title': 'Teruskan ke Checker (PLP)',
+      'desc':
+          'Permohonan yang lolos verifikasi Maker otomatis masuk ke antrean Petugas 2 (Checker) untuk penyerahan kunci fisik.',
+      'icon': Icons.forward_to_inbox_rounded,
+      'tag': 'Four-Eyes Tahap 1',
+      'color': AppTheme.success,
+    },
+  ];
+
+  final List<Map<String, dynamic>> _checkerSteps = [
+    {
+      'step': '01',
+      'title': 'Otorisasi Penunjukan PLP',
+      'desc':
+          'Akun Petugas 2 (Checker / PLP Laboratorium) ditetapkan dan diaktifkan langsung oleh Ketua Jurusan TIK (Super Admin).',
+      'icon': Icons.engineering_rounded,
+      'tag': 'Otoritas Khusus',
+      'color': const Color(0xFF059669),
+    },
+    {
+      'step': '02',
+      'title': 'Login Gatekeeper Tahap 2',
+      'desc':
+          'Petugas Checker masuk menggunakan NIP/ID Petugas dan memilih role Petugas Checker pada form Login sistem.',
+      'icon': Icons.security_rounded,
+      'tag': 'Autentikasi PLP',
+      'color': const Color(0xFF047857),
+    },
+    {
+      'step': '03',
+      'title': 'Otorisasi Rilis Kunci Fisik',
+      'desc':
+          'Mencocokkan kode pengajuan atau NIM peminjam yang sudah di-ACC Maker, lalu menyerahkan kunci fisik laboratorium.',
+      'icon': Icons.vpn_key_rounded,
+      'tag': 'Otorisasi Fisik',
+      'color': AppTheme.primaryBlue,
+    },
+    {
+      'step': '04',
+      'title': 'Inspeksi Kembali & Ledger',
+      'desc':
+          'Mengonfirmasi pengembalian kunci fisik, mencatat laporan PDF resmi, dan mengunci transaksi pada rantai hash SHA-256.',
+      'icon': Icons.inventory_2_rounded,
+      'tag': 'Four-Eyes Tahap 2',
+      'color': AppTheme.tealAccent,
+    },
+  ];
+
   @override
   Widget build(BuildContext context) {
-    final isMahasiswa = _activePersona == 0;
-    final activeColor =
-        isMahasiswa ? AppTheme.primaryBlue : const Color(0xFF7C3AED);
-    final activeBg =
-        isMahasiswa ? const Color(0xFFEFF6FF) : const Color(0xFFF3E8FF);
-    final activeBorder =
-        isMahasiswa ? const Color(0xFFBFDBFE) : const Color(0xFFDDD6FE);
-    final currentSteps = isMahasiswa ? _studentSteps : _lecturerSteps;
+    late Color activeColor;
+    late Color activeBg;
+    late Color activeBorder;
+    late String sopLabel;
+    late List<Map<String, dynamic>> currentSteps;
+    late bool isPublicRegistration;
+
+    switch (_activePersona) {
+      case 1:
+        activeColor = const Color(0xFF7C3AED);
+        activeBg = const Color(0xFFF3E8FF);
+        activeBorder = const Color(0xFFDDD6FE);
+        sopLabel = 'SOP Pendaftaran Dosen';
+        currentSteps = _lecturerSteps;
+        isPublicRegistration = true;
+        break;
+      case 2:
+        activeColor = const Color(0xFFD97706);
+        activeBg = const Color(0xFFFEF3C7);
+        activeBorder = const Color(0xFFFDE68A);
+        sopLabel = 'SOP Petugas 1 (Maker)';
+        currentSteps = _makerSteps;
+        isPublicRegistration = false;
+        break;
+      case 3:
+        activeColor = const Color(0xFF059669);
+        activeBg = const Color(0xFFECFDF5);
+        activeBorder = const Color(0xFFA7F3D0);
+        sopLabel = 'SOP Petugas 2 (Checker)';
+        currentSteps = _checkerSteps;
+        isPublicRegistration = false;
+        break;
+      case 0:
+      default:
+        activeColor = AppTheme.primaryBlue;
+        activeBg = const Color(0xFFEFF6FF);
+        activeBorder = const Color(0xFFBFDBFE);
+        sopLabel = 'SOP Pendaftaran Mahasiswa';
+        currentSteps = _studentSteps;
+        isPublicRegistration = true;
+        break;
+    }
 
     return FadeSlideIn(
-      delay: const Duration(milliseconds: 450),
+      delay: const Duration(milliseconds: 350),
       child: Container(
         width: double.infinity,
         padding: EdgeInsets.all(widget.isMobile ? 22 : 36),
@@ -134,12 +248,12 @@ class _WelcomeRegistrationTimelineState
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Alur Prosedur Pendaftaran Akun',
+                        'Alur Prosedur Pendaftaran & Aktivasi Akun',
                         style: AppTheme.sectionTitle(fontSize: 18),
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Tahapan registrasi resmi untuk Mahasiswa dan Dosen / Pengajar Jurusan TIK PNL',
+                        'Panduan lengkap registrasi & otorisasi peran Mahasiswa, Dosen, Petugas Maker, dan Petugas Checker',
                         style: AppTheme.body(fontSize: 13),
                       ),
                     ],
@@ -154,7 +268,7 @@ class _WelcomeRegistrationTimelineState
                     border: Border.all(color: activeBorder),
                   ),
                   child: Text(
-                    isMahasiswa ? 'SOP Mahasiswa' : 'SOP Dosen / Pengajar',
+                    sopLabel,
                     style: AppTheme.label(
                       color: activeColor,
                       fontWeight: FontWeight.w700,
@@ -165,7 +279,7 @@ class _WelcomeRegistrationTimelineState
             ),
             const SizedBox(height: 20),
 
-            // Persona Toggle Pill
+            // 4-Role Persona Toggle Pill
             Container(
               padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
@@ -173,23 +287,33 @@ class _WelcomeRegistrationTimelineState
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: AppTheme.borderLight),
               ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
+              child: Wrap(
+                spacing: 4,
+                runSpacing: 4,
                 children: [
                   _buildPersonaTab(
                     index: 0,
                     label: 'Mahasiswa',
                     icon: Icons.school_rounded,
                     selectedColor: AppTheme.primaryBlue,
-                    isSelected: isMahasiswa,
                   ),
-                  const SizedBox(width: 4),
                   _buildPersonaTab(
                     index: 1,
                     label: 'Dosen / Pengajar',
                     icon: Icons.co_present_rounded,
                     selectedColor: const Color(0xFF7C3AED),
-                    isSelected: !isMahasiswa,
+                  ),
+                  _buildPersonaTab(
+                    index: 2,
+                    label: 'Petugas Maker',
+                    icon: Icons.support_agent_rounded,
+                    selectedColor: const Color(0xFFD97706),
+                  ),
+                  _buildPersonaTab(
+                    index: 3,
+                    label: 'Petugas Checker',
+                    icon: Icons.key_rounded,
+                    selectedColor: const Color(0xFF059669),
                   ),
                 ],
               ),
@@ -202,7 +326,7 @@ class _WelcomeRegistrationTimelineState
             widget.isMobile
                 ? Column(
                     children: currentSteps
-                        .map((s) => _buildTimelineCard(s, activeColor))
+                        .map((s) => _buildTimelineCard(s))
                         .toList(),
                   )
                 : Row(
@@ -213,7 +337,7 @@ class _WelcomeRegistrationTimelineState
                             child: Padding(
                               padding:
                                   const EdgeInsets.symmetric(horizontal: 6),
-                              child: _buildTimelineCard(s, activeColor),
+                              child: _buildTimelineCard(s),
                             ),
                           ),
                         )
@@ -248,9 +372,13 @@ class _WelcomeRegistrationTimelineState
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          isMahasiswa
-                              ? 'Belum memiliki akun Mahasiswa?'
-                              : 'Belum memiliki akun Dosen / Pengajar?',
+                          isPublicRegistration
+                              ? (_activePersona == 0
+                                  ? 'Belum memiliki akun Mahasiswa?'
+                                  : 'Belum memiliki akun Dosen / Pengajar?')
+                              : (_activePersona == 2
+                                  ? 'Akses Khusus Petugas 1 (Maker)'
+                                  : 'Akses Khusus Petugas 2 (Checker / PLP)'),
                           style: AppTheme.label(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
@@ -259,7 +387,9 @@ class _WelcomeRegistrationTimelineState
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Pendaftaran akun hanya membutuhkan waktu 1 menit. Verifikasi Maker dilakukan saat jam kerja JTIK.',
+                          isPublicRegistration
+                              ? 'Pendaftaran akun hanya membutuhkan waktu 1 menit. Verifikasi Maker dilakukan saat jam kerja JTIK.'
+                              : 'Akun petugas Maker & Checker terdaftar oleh Ketua Jurusan (Kajur) untuk menjaga prinsip Four-Eyes Rule.',
                           style: AppTheme.body(fontSize: 11.5),
                         ),
                       ],
@@ -267,7 +397,9 @@ class _WelcomeRegistrationTimelineState
                   ),
                   const SizedBox(width: 12),
                   ElevatedButton.icon(
-                    onPressed: widget.onRegisterTap,
+                    onPressed: isPublicRegistration
+                        ? widget.onRegisterTap
+                        : (widget.onLoginTap ?? widget.onRegisterTap),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: activeColor,
                       foregroundColor: Colors.white,
@@ -278,9 +410,16 @@ class _WelcomeRegistrationTimelineState
                       ),
                       elevation: 0,
                     ),
-                    icon: const Icon(Icons.person_add_alt_1_rounded, size: 16),
+                    icon: Icon(
+                      isPublicRegistration
+                          ? Icons.person_add_alt_1_rounded
+                          : Icons.login_rounded,
+                      size: 16,
+                    ),
                     label: Text(
-                      'Daftar Sekarang',
+                      isPublicRegistration
+                          ? 'Daftar Sekarang'
+                          : 'Masuk Sebagai Petugas',
                       style: AppTheme.label(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w700,
@@ -302,14 +441,14 @@ class _WelcomeRegistrationTimelineState
     required String label,
     required IconData icon,
     required Color selectedColor,
-    required bool isSelected,
   }) {
+    final isSelected = _activePersona == index;
     return InkWell(
       onTap: () => setState(() => _activePersona = index),
       borderRadius: BorderRadius.circular(12),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
         decoration: BoxDecoration(
           color: isSelected ? Colors.white : Colors.transparent,
           borderRadius: BorderRadius.circular(12),
@@ -338,7 +477,7 @@ class _WelcomeRegistrationTimelineState
     );
   }
 
-  Widget _buildTimelineCard(Map<String, dynamic> s, Color themeColor) {
+  Widget _buildTimelineCard(Map<String, dynamic> s) {
     final color = s['color'] as Color;
     final icon = s['icon'] as IconData;
 
