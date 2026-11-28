@@ -95,7 +95,16 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
     final data = await _supabaseService.fetchActiveLoans();
     if (mounted) {
       setState(() {
-        _loans = data;
+        _loans = data.where((l) {
+          final p = l['purpose']?.toString() ?? '';
+          final rc = l['request_code']?.toString() ?? '';
+          final room = l['room_code']?.toString();
+          return !p.startsWith('ACCOUNT_VERIFICATION') &&
+              !rc.startsWith('ACC-VERIF') &&
+              room != null &&
+              room != 'null' &&
+              room.isNotEmpty;
+        }).toList();
         _isLoading = false;
       });
     }
@@ -348,89 +357,6 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
             ),
           );
         },
-      ),
-    );
-  }
-
-  void _showQrTokenDialog(Map<String, dynamic> loan) {
-    showDialog(
-      context: context,
-      builder: (ctx) => Center(
-        child: Material(
-          color: Colors.transparent,
-          child: Container(
-            width: 440,
-            padding: const EdgeInsets.all(28),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: AppTheme.borderLight, width: 1.2),
-              boxShadow: AppTheme.islandShadow,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text('Token Otorisasi Serah Terima', style: AppTheme.cardTitle(fontSize: 16)),
-                    IconButton(
-                      onPressed: () => Navigator.of(ctx).pop(),
-                      icon: const Icon(Icons.close_rounded, size: 18),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Container(
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF8FAFC),
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: AppTheme.borderLight),
-                  ),
-                  child: Column(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: AppTheme.primaryBlue.withValues(alpha: 0.3)),
-                        ),
-                        child: const Icon(Icons.qr_code_2_rounded, size: 140, color: AppTheme.primaryBlue),
-                      ),
-                      const SizedBox(height: 14),
-                      Text(loan['qr_token'] ?? 'JTIK-TOKEN-9831', style: AppTheme.mono(fontSize: 13, color: AppTheme.primaryBlue)),
-                      const SizedBox(height: 6),
-                      Text('Tunjukkan QR Token ini kepada Petugas 2 (Checker) saat mengambil kunci fisik.', textAlign: TextAlign.center, style: AppTheme.body(fontSize: 12)),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFEFF6FF),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFFBFDBFE)),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.link_rounded, size: 16, color: AppTheme.primaryBlue),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          'Terkunci pada Tamper-Evident SHA-256 Ledger Block',
-                          style: AppTheme.label(fontSize: 11, color: AppTheme.primaryBlue),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }
@@ -1133,17 +1059,23 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
                   ),
                 ],
               ),
-              ElevatedButton.icon(
-                onPressed: () => _showQrTokenDialog(loan),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFEFF6FF),
-                  foregroundColor: AppTheme.primaryBlue,
-                  elevation: 0,
-                  side: const BorderSide(color: Color(0xFFBFDBFE)),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFEFF6FF),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFBFDBFE)),
                 ),
-                icon: const Icon(Icons.qr_code_rounded, size: 16),
-                label: const Text('QR Token Verifikasi', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
+                child: Row(
+                  children: [
+                    const Icon(Icons.verified_rounded, size: 16, color: AppTheme.primaryBlue),
+                    const SizedBox(width: 6),
+                    Text(
+                      'Peminjaman Aktif',
+                      style: AppTheme.label(fontSize: 12, color: AppTheme.primaryBlue, fontWeight: FontWeight.w700),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),

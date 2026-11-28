@@ -296,7 +296,7 @@ class SupabaseService {
     if (_currentUser == null) return [];
     try {
       final url = Uri.parse(
-        '${SupabaseConfig.restUrl}/loan_requests?user_id=eq.${_currentUser!.id}&order=created_at.desc',
+        '${SupabaseConfig.restUrl}/loan_requests?user_id=eq.${_currentUser!.id}&purpose=not.like.ACCOUNT_VERIFICATION*&order=created_at.desc',
       );
       final response = await http.get(
         url,
@@ -305,7 +305,15 @@ class SupabaseService {
 
       if (response.statusCode == 200) {
         final List list = jsonDecode(response.body);
-        return list.map((e) => Map<String, dynamic>.from(e)).toList();
+        return list
+            .where((e) {
+              final purpose = e['purpose']?.toString() ?? '';
+              final requestCode = e['request_code']?.toString() ?? '';
+              return !purpose.startsWith('ACCOUNT_VERIFICATION') &&
+                  !requestCode.startsWith('ACC-VERIF');
+            })
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList();
       }
     } catch (e) {
       if (kDebugMode) print('Fetch Loans error: $e');

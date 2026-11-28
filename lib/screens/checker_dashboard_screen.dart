@@ -36,7 +36,6 @@ class _CheckerDashboardScreenState extends State<CheckerDashboardScreen> with Si
       'rfid_tag': 'RFID-KEY-TIK204-A08',
       'maker_verified_by': 'Staf Loket JTIK (Maker)',
       'maker_timestamp': 'Hari ini, 15:28 WIB',
-      'qr_token': 'JTIK-PNL-TIK204-VERIFIED-9831',
       'expected_return': 'Hari ini, 17:30 WIB',
       'duration': '2 Jam',
       'purpose': 'Praktikum Mandiri & Pengembangan Skripsi RPL',
@@ -51,7 +50,6 @@ class _CheckerDashboardScreenState extends State<CheckerDashboardScreen> with Si
       'rfid_tag': 'RFID-KEY-TIK109-B03',
       'maker_verified_by': 'Staf Loket JTIK (Maker)',
       'maker_timestamp': 'Hari ini, 15:50 WIB',
-      'qr_token': 'JTIK-PNL-TIK109-VERIFIED-4412',
       'expected_return': 'Hari ini, 18:00 WIB',
       'duration': '2 Jam',
       'purpose': 'Simulasi Pengujian Penetrasi Jaringan JTIK',
@@ -365,12 +363,18 @@ class _CheckerDashboardScreenState extends State<CheckerDashboardScreen> with Si
     );
   }
 
-  // 3. Verifikasi Token Manual
+  // 3. Verifikasi & Otorisasi Berkas Manual
   void _verifyTokenManually() {
-    final token = _tokenInputController.text.trim();
-    if (token.isEmpty) return;
+    final query = _tokenInputController.text.trim().toLowerCase();
+    if (query.isEmpty) return;
 
-    final foundIndex = _pendingRelease.indexWhere((e) => e['qr_token'].toString().toLowerCase() == token.toLowerCase());
+    final foundIndex = _pendingRelease.indexWhere((e) {
+      final id = (e['id'] ?? '').toString().toLowerCase();
+      final name = (e['student_name'] ?? '').toString().toLowerCase();
+      final nim = (e['nim'] ?? '').toString().toLowerCase();
+      return id.contains(query) || name.contains(query) || nim.contains(query);
+    });
+
     if (foundIndex != -1) {
       _releaseKey(foundIndex);
       _tokenInputController.clear();
@@ -379,7 +383,7 @@ class _CheckerDashboardScreenState extends State<CheckerDashboardScreen> with Si
         SnackBar(
           backgroundColor: AppTheme.danger,
           behavior: SnackBarBehavior.floating,
-          content: Text('QR Token "$token" tidak valid atau belum disetujui Petugas Maker.'),
+          content: Text('Berkas peminjaman "$query" tidak ditemukan atau belum disetujui Petugas Maker.'),
         ),
       );
     }
@@ -996,19 +1000,19 @@ class _CheckerDashboardScreenState extends State<CheckerDashboardScreen> with Si
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(color: const Color(0xFFEFF6FF), borderRadius: BorderRadius.circular(14)),
-            child: const Icon(Icons.qr_code_scanner_rounded, color: AppTheme.primaryBlue, size: 28),
+            child: const Icon(Icons.person_search_rounded, color: AppTheme.primaryBlue, size: 28),
           ),
           const SizedBox(width: 16),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Pemindai Token QR Otorisasi Kunci Fisik', style: AppTheme.cardTitle(fontSize: 14)),
+                Text('Pencarian Berkas & Otorisasi Kunci Fisik', style: AppTheme.cardTitle(fontSize: 14)),
                 const SizedBox(height: 4),
                 TextField(
                   controller: _tokenInputController,
                   decoration: InputDecoration(
-                    hintText: 'Pindai barcode atau ketik token (contoh: JTIK-PNL-TIK204-VERIFIED-9831)...',
+                    hintText: 'Ketik Kode Pengajuan, NIM, atau Nama Pemohon...',
                     hintStyle: const TextStyle(fontSize: 12.5, color: AppTheme.textMuted),
                     isDense: true,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -1031,7 +1035,7 @@ class _CheckerDashboardScreenState extends State<CheckerDashboardScreen> with Si
               elevation: 0,
             ),
             icon: const Icon(Icons.verified_rounded, size: 18),
-            label: const Text('Rilis Kunci', style: TextStyle(fontWeight: FontWeight.w700)),
+            label: const Text('Otorisasi', style: TextStyle(fontWeight: FontWeight.w700)),
           ),
         ],
       ),
@@ -1107,7 +1111,7 @@ class _CheckerDashboardScreenState extends State<CheckerDashboardScreen> with Si
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(color: const Color(0xFFF1F5F9), borderRadius: BorderRadius.circular(10)),
                   child: Text(
-                    'Token: ${loan['qr_token']}',
+                    'Kode: ${loan['id']}',
                     style: AppTheme.mono(fontSize: 11, color: AppTheme.primaryBlue),
                     overflow: TextOverflow.ellipsis,
                   ),

@@ -499,7 +499,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
         'num': '03',
         'title': 'Otorisasi Checker',
         'desc':
-            'Petugas 2 mencocokkan QR token & mengesahkan penyerahan kunci fisik.',
+            'Petugas 2 memeriksa KTM pemohon & mengesahkan penyerahan kunci fisik.',
         'tag': 'Petugas Checker',
         'color': AppTheme.info,
       },
