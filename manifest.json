@@ -1,11 +1,11 @@
 {
-    "name": "rivalskripsi",
-    "short_name": "rivalskripsi",
+    "name": "Sistem Layanan Peminjaman Kunci JTIK PNL",
+    "short_name": "Kunci JTIK",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "Sistem Layanan Peminjaman Kunci Laboratorium & Ruangan JTIK PNL",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
