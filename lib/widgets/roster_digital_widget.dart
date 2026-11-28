@@ -6,8 +6,18 @@ import '../services/roster_status_helper.dart';
 
 class RosterDigitalWidget extends StatefulWidget {
   final Function(String roomName) onBorrowKey;
+  /// Prodi pengguna yang sedang login (opsional). Jika diisi, roster akan
+  /// otomatis difilter ke prodi yang sesuai saat pertama kali dibuka.
+  final String? userProdi;
+  /// Jika true, dropdown Prodi dikunci ke prodi pengguna (tidak bisa diubah).
+  final bool lockUserProdi;
 
-  const RosterDigitalWidget({super.key, required this.onBorrowKey});
+  const RosterDigitalWidget({
+    super.key,
+    required this.onBorrowKey,
+    this.userProdi,
+    this.lockUserProdi = false,
+  });
 
   @override
   State<RosterDigitalWidget> createState() => _RosterDigitalWidgetState();
@@ -21,6 +31,24 @@ class _RosterDigitalWidgetState extends State<RosterDigitalWidget> {
   bool _onlyActiveNow = false;
   String _searchQuery = '';
   final TextEditingController _searchController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    // Auto-filter prodi berdasarkan prodi pengguna yang login
+    if (widget.userProdi != null && widget.userProdi!.isNotEmpty) {
+      final p = widget.userProdi!;
+      if (p.contains('TRKJ') || p.contains('Komputer Jaringan')) {
+        _selectedProdi = 'Teknologi Rekayasa Komputer Jaringan (TRKJ)';
+      } else if (p.contains('TRM') || p.contains('Multimedia')) {
+        _selectedProdi = 'Teknologi Rekayasa Multimedia (TRMM)';
+      } else if (p.contains('TRPL') || p.contains('Perangkat Lunak')) {
+        _selectedProdi = 'Teknologi Rekayasa Perangkat Lunak (TRPL)';
+      } else if (p.contains('Informatika') || p.contains(' TI') || p == 'TI') {
+        _selectedProdi = 'Teknik Informatika (TI)';
+      }
+    }
+  }
 
   @override
   void dispose() {
@@ -124,7 +152,7 @@ class _RosterDigitalWidgetState extends State<RosterDigitalWidget> {
               ),
               if (_searchQuery.isNotEmpty ||
                   _selectedDay != 'Semua' ||
-                  _selectedProdi != 'Semua Prodi' ||
+                  (!widget.lockUserProdi && _selectedProdi != 'Semua Prodi') ||
                   _selectedClass != 'Semua Kelas' ||
                   _selectedRoom != 'Semua Ruangan' ||
                   _onlyActiveNow)
@@ -132,7 +160,23 @@ class _RosterDigitalWidgetState extends State<RosterDigitalWidget> {
                   onPressed: () {
                     setState(() {
                       _selectedDay = 'Semua';
-                      _selectedProdi = 'Semua Prodi';
+                      // Jika prodi dikunci, kembalikan ke prodi awal pengguna
+                      if (widget.lockUserProdi && widget.userProdi != null) {
+                        final p = widget.userProdi!;
+                        if (p.contains('TRKJ') || p.contains('Komputer Jaringan')) {
+                          _selectedProdi = 'Teknologi Rekayasa Komputer Jaringan (TRKJ)';
+                        } else if (p.contains('TRM') || p.contains('Multimedia')) {
+                          _selectedProdi = 'Teknologi Rekayasa Multimedia (TRMM)';
+                        } else if (p.contains('TRPL') || p.contains('Perangkat Lunak')) {
+                          _selectedProdi = 'Teknologi Rekayasa Perangkat Lunak (TRPL)';
+                        } else if (p.contains('Informatika') || p.contains(' TI') || p == 'TI') {
+                          _selectedProdi = 'Teknik Informatika (TI)';
+                        } else {
+                          _selectedProdi = 'Semua Prodi';
+                        }
+                      } else {
+                        _selectedProdi = 'Semua Prodi';
+                      }
                       _selectedClass = 'Semua Kelas';
                       _selectedRoom = 'Semua Ruangan';
                       _onlyActiveNow = false;
@@ -375,6 +419,10 @@ class _RosterDigitalWidgetState extends State<RosterDigitalWidget> {
             children: [
               _buildSearchField(),
               const SizedBox(height: 10),
+              if (!widget.lockUserProdi) ...[
+                _buildDropdownProdi(),
+                const SizedBox(height: 10),
+              ],
               _buildDropdownClass(),
               const SizedBox(height: 10),
               _buildDropdownRoom(),
@@ -383,12 +431,49 @@ class _RosterDigitalWidgetState extends State<RosterDigitalWidget> {
         : Row(
             children: [
               Expanded(flex: 3, child: _buildSearchField()),
+              if (!widget.lockUserProdi) ...[
+                const SizedBox(width: 12),
+                Expanded(flex: 2, child: _buildDropdownProdi()),
+              ],
               const SizedBox(width: 12),
               Expanded(flex: 2, child: _buildDropdownClass()),
               const SizedBox(width: 12),
               Expanded(flex: 2, child: _buildDropdownRoom()),
             ],
           );
+  }
+
+  Widget _buildDropdownProdi() {
+    return DropdownButtonFormField<String>(
+      initialValue: _selectedProdi,
+      decoration: InputDecoration(
+        filled: true,
+        fillColor: AppTheme.surfaceMuted,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: AppTheme.borderLight),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: AppTheme.borderLight),
+        ),
+      ),
+      items: RosterData.prodiList.map((p) {
+        return DropdownMenuItem(
+          value: p,
+          child: Text(p, style: const TextStyle(fontSize: 12.5)),
+        );
+      }).toList(),
+      onChanged: (val) {
+        if (val != null) {
+          setState(() {
+            _selectedProdi = val;
+            _selectedClass = 'Semua Kelas';
+          });
+        }
+      },
+    );
   }
 
   Widget _buildSearchField() {

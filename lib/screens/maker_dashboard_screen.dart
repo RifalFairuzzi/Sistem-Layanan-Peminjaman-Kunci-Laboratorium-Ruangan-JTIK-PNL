@@ -497,6 +497,8 @@ class _MakerDashboardScreenState extends State<MakerDashboardScreen> with Single
                 SnackBar(backgroundColor: AppTheme.primaryBlue, content: Text('Pemeriksaan ruangan $room')),
               );
             },
+            userProdi: null,
+            lockUserProdi: false,
           ),
         ],
 

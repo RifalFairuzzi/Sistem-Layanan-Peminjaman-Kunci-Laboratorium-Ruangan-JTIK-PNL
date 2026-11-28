@@ -925,6 +925,8 @@ class _SuperAdminDashboardScreenState extends State<SuperAdminDashboardScreen> w
               ),
             );
           },
+          userProdi: null,
+          lockUserProdi: false,
         ),
       ],
     );

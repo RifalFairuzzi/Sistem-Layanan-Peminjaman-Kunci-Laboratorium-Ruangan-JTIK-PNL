@@ -629,6 +629,8 @@ class _CheckerDashboardScreenState extends State<CheckerDashboardScreen> with Si
                 ),
               );
             },
+            userProdi: null,
+            lockUserProdi: false,
           ),
           const SizedBox(height: 18),
         ],

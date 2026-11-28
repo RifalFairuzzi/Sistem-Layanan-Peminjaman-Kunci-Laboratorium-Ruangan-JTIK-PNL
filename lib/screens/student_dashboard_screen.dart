@@ -5,6 +5,7 @@ import '../models/user_profile.dart';
 import '../services/supabase_service.dart';
 import '../widgets/ambient_background.dart';
 import '../widgets/roster_digital_widget.dart';
+import '../data/roster_data.dart';
 import 'welcome_screen.dart';
 import 'super_admin_dashboard_screen.dart';
 
@@ -151,21 +152,33 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
       _showAccountLockedDialog();
       return;
     }
-    String selectedRoom = prefilledRoom ?? 'TIK.204 - Lab Rekayasa Perangkat Lunak';
+
+    // Bangun daftar opsi laboratorium dari kamus master roomFullNames
+    final List<String> labOptions = RosterData.roomFullNames.entries
+        .map((e) => '${e.key} - ${e.value}')
+        .toList();
+
+    // Tentukan nilai default dropdown — prefill dari kode ruangan yang dikirim
+    String selectedRoom = labOptions.first;
+    if (prefilledRoom != null && prefilledRoom.isNotEmpty) {
+      final cleanCode = prefilledRoom.trim();
+      // Cocokkan kode ruangan (mis. "TIK.202") ke opsi lengkap "TIK.202 - Lab Multimedia..."
+      final matched = labOptions.firstWhere(
+        (opt) => opt.startsWith('$cleanCode -') || opt == cleanCode,
+        orElse: () => '',
+      );
+      if (matched.isNotEmpty) {
+        selectedRoom = matched;
+      } else {
+        // Fallback: tambahkan opsi kustom agar tidak blank
+        final custom = '$cleanCode - Ruang Laboratorium/Kelas JTIK';
+        labOptions.insert(0, custom);
+        selectedRoom = custom;
+      }
+    }
+
     final purposeController = TextEditingController();
     TimeOfDay returnTime = const TimeOfDay(hour: 17, minute: 0);
-
-    final List<String> labOptions = [
-      'TIK.204 - Lab Rekayasa Perangkat Lunak',
-      'TIK.101 - Lab Sistem Operasi & Jaringan Terapan',
-      'TIK.103 - Lab Basis Data & Pemrograman',
-      'TIK.105 - Lab Software Engineering & Web Enterprise',
-      'TIK.107 - Lab Praktik Dasar Jaringan Komputer',
-      'TIK.109 - Lab Keamanan Siber & Ethical Hacking',
-      'TIK.111 - Lab IoT & Robotika',
-      'TIK.202 - Lab Multimedia & Sinematografi Digital',
-      'TDC-308 - Studio Desain & Animasi Digital',
-    ];
 
     showDialog(
       context: context,
@@ -554,6 +567,8 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
                         const SizedBox(height: 18),
                         RosterDigitalWidget(
                           onBorrowKey: (room) => _openNewLoanDialog(room),
+                          userProdi: widget.user.prodi,
+                          lockUserProdi: true,
                         ),
                       ],
 
