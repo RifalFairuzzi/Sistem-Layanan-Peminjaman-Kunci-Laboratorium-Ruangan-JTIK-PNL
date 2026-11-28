@@ -7,6 +7,7 @@ import '../widgets/security_card.dart';
 import '../widgets/auth_dialogs.dart';
 import '../widgets/animated_widgets.dart';
 import '../widgets/roster_digital_widget.dart';
+import '../models/roster_item.dart';
 
 class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key});
@@ -102,7 +103,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     }
   }
 
-  void _handleBorrowKeyFromRoster(String roomName) {
+  void _handleBorrowKeyFromRoster(RosterScheduleItem item) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         backgroundColor: AppTheme.primaryBlue,
@@ -114,7 +115,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                'Kunci Ruangan $roomName dipilih dari Roster. Silakan Masuk untuk verifikasi Maker-Checker.',
+                'Kunci Ruangan ${item.room} dipilih dari Roster. Silakan Masuk untuk verifikasi Maker-Checker.',
                 style: const TextStyle(fontWeight: FontWeight.w600),
               ),
             ),

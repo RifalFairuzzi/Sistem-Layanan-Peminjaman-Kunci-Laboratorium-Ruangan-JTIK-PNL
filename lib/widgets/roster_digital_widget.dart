@@ -5,7 +5,7 @@ import '../data/roster_data.dart';
 import '../services/roster_status_helper.dart';
 
 class RosterDigitalWidget extends StatefulWidget {
-  final Function(String roomName) onBorrowKey;
+  final Function(RosterScheduleItem item) onBorrowKey;
   /// Prodi pengguna yang sedang login (opsional). Jika diisi, roster akan
   /// otomatis difilter ke prodi yang sesuai saat pertama kali dibuka.
   final String? userProdi;
@@ -717,7 +717,7 @@ class _RosterDigitalWidgetState extends State<RosterDigitalWidget> {
                 ],
               ),
               InkWell(
-                onTap: () => widget.onBorrowKey(item.room),
+                onTap: () => widget.onBorrowKey(item),
                 borderRadius: BorderRadius.circular(8),
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),

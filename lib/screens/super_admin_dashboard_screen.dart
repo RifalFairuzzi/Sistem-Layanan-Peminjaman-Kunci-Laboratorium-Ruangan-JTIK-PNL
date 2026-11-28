@@ -917,11 +917,11 @@ class _SuperAdminDashboardScreenState extends State<SuperAdminDashboardScreen> w
         ),
         const SizedBox(height: 18),
         RosterDigitalWidget(
-          onBorrowKey: (roomCode) {
+          onBorrowKey: (item) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 backgroundColor: AppTheme.primaryBlue,
-                content: Text('Kajur Command: Membuka data penggunaan kunci ruangan $roomCode.'),
+                content: Text('Kajur Command: Membuka data penggunaan kunci ruangan ${item.room}.'),
               ),
             );
           },

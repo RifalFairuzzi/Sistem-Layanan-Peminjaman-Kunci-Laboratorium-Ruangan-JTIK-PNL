@@ -492,9 +492,9 @@ class _MakerDashboardScreenState extends State<MakerDashboardScreen> with Single
         if (_showRoster) ...[
           const SizedBox(height: 18),
           RosterDigitalWidget(
-            onBorrowKey: (room) {
+            onBorrowKey: (item) {
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(backgroundColor: AppTheme.primaryBlue, content: Text('Pemeriksaan ruangan $room')),
+                SnackBar(backgroundColor: AppTheme.primaryBlue, content: Text('Pemeriksaan ruangan ${item.room}')),
               );
             },
             userProdi: null,

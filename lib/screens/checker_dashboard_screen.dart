@@ -621,10 +621,10 @@ class _CheckerDashboardScreenState extends State<CheckerDashboardScreen> with Si
         if (_showRoster) ...[
           const SizedBox(height: 18),
           RosterDigitalWidget(
-            onBorrowKey: (room) {
+            onBorrowKey: (item) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text('Kunci ruangan $room dipantau pada pos Checker.'),
+                  content: Text('Kunci ruangan ${item.room} dipantau pada pos Checker.'),
                   behavior: SnackBarBehavior.floating,
                 ),
               );

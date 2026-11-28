@@ -5,7 +5,8 @@ import '../models/user_profile.dart';
 import '../services/supabase_service.dart';
 import '../widgets/ambient_background.dart';
 import '../widgets/roster_digital_widget.dart';
-import '../data/roster_data.dart';
+import '../widgets/dialogs/loan_request_dialog.dart';
+import '../models/roster_item.dart';
 import 'welcome_screen.dart';
 import 'super_admin_dashboard_screen.dart';
 
@@ -147,230 +148,16 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
     );
   }
 
-  void _openNewLoanDialog([String? prefilledRoom]) {
+  void _openNewLoanDialog([RosterScheduleItem? rosterItem]) {
     if (!widget.user.isVerified) {
       _showAccountLockedDialog();
       return;
     }
 
-    // Bangun daftar opsi laboratorium dari kamus master roomFullNames
-    final List<String> labOptions = RosterData.roomFullNames.entries
-        .map((e) => '${e.key} - ${e.value}')
-        .toList();
-
-    // Tentukan nilai default dropdown — prefill dari kode ruangan yang dikirim
-    String selectedRoom = labOptions.first;
-    if (prefilledRoom != null && prefilledRoom.isNotEmpty) {
-      final cleanCode = prefilledRoom.trim();
-      // Cocokkan kode ruangan (mis. "TIK.202") ke opsi lengkap "TIK.202 - Lab Multimedia..."
-      final matched = labOptions.firstWhere(
-        (opt) => opt.startsWith('$cleanCode -') || opt == cleanCode,
-        orElse: () => '',
-      );
-      if (matched.isNotEmpty) {
-        selectedRoom = matched;
-      } else {
-        // Fallback: tambahkan opsi kustom agar tidak blank
-        final custom = '$cleanCode - Ruang Laboratorium/Kelas JTIK';
-        labOptions.insert(0, custom);
-        selectedRoom = custom;
-      }
-    }
-
-    final purposeController = TextEditingController();
-    TimeOfDay returnTime = const TimeOfDay(hour: 17, minute: 0);
-
-    showDialog(
+    LoanRequestDialog.show(
       context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (context, setDialogState) {
-          return Center(
-            child: Material(
-              color: Colors.transparent,
-              child: Container(
-                width: 520,
-                padding: const EdgeInsets.all(28),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: AppTheme.borderLight, width: 1.2),
-                  boxShadow: AppTheme.islandShadow,
-                ),
-                child: SingleChildScrollView(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Row(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(8),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFEFF6FF),
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: const Icon(Icons.add_task_rounded, color: AppTheme.primaryBlue, size: 20),
-                              ),
-                              const SizedBox(width: 12),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text('Ajukan Peminjaman Kunci', style: AppTheme.cardTitle(fontSize: 17)),
-                                  Text('Verifikasi 2 Petugas (Maker-Checker)', style: AppTheme.label(fontSize: 11.5, color: AppTheme.textSecondary)),
-                                ],
-                              ),
-                            ],
-                          ),
-                          IconButton(
-                            onPressed: () => Navigator.of(ctx).pop(),
-                            icon: const Icon(Icons.close_rounded, size: 20, color: AppTheme.textMuted),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 20),
-                      const Divider(height: 1, color: AppTheme.borderLight),
-                      const SizedBox(height: 18),
-
-                      Text('Pilih Laboratorium / Ruangan:', style: AppTheme.label(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
-                      const SizedBox(height: 6),
-                      DropdownButtonFormField<String>(
-                        initialValue: selectedRoom,
-                        decoration: InputDecoration(
-                          filled: true,
-                          fillColor: AppTheme.surfaceMuted,
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppTheme.borderLight)),
-                          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppTheme.borderLight)),
-                        ),
-                        items: labOptions.map((room) => DropdownMenuItem(value: room, child: Text(room, style: const TextStyle(fontSize: 13)))).toList(),
-                        onChanged: (val) {
-                          if (val != null) setDialogState(() => selectedRoom = val);
-                        },
-                      ),
-
-                      const SizedBox(height: 14),
-
-                      Text('Keperluan Penggunaan:', style: AppTheme.label(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
-                      const SizedBox(height: 6),
-                      TextField(
-                        controller: purposeController,
-                        maxLines: 2,
-                        decoration: InputDecoration(
-                          hintText: 'Contoh: Praktikum Tugas Akhir & Pemrograman Server',
-                          hintStyle: const TextStyle(fontSize: 13, color: AppTheme.textMuted),
-                          filled: true,
-                          fillColor: AppTheme.surfaceMuted,
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppTheme.borderLight)),
-                          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppTheme.borderLight)),
-                        ),
-                      ),
-
-                      const SizedBox(height: 14),
-
-                      Text('Batas Jam Pengembalian Kunci:', style: AppTheme.label(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
-                      const SizedBox(height: 6),
-                      InkWell(
-                        onTap: () async {
-                          final picked = await showTimePicker(context: context, initialTime: returnTime);
-                          if (picked != null) setDialogState(() => returnTime = picked);
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                          decoration: BoxDecoration(
-                            color: AppTheme.surfaceMuted,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: AppTheme.borderLight),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(returnTime.format(context), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
-                              const Icon(Icons.access_time_rounded, size: 18, color: AppTheme.textSecondary),
-                            ],
-                          ),
-                        ),
-                      ),
-
-                      const SizedBox(height: 16),
-
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF0FDF4),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: const Color(0xFFBBF7D0)),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.security_rounded, color: Color(0xFF16A34A), size: 18),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                'Pengajuan akan dikirim ke Petugas Maker (Verifikasi Identitas) lalu ke Petugas Checker (Otorisasi Fisik).',
-                                style: AppTheme.label(fontSize: 11, color: const Color(0xFF166534)),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      const SizedBox(height: 22),
-
-                      SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton.icon(
-                          onPressed: () async {
-                            final now = DateTime.now();
-                            final returnDt = DateTime(now.year, now.month, now.day, returnTime.hour, returnTime.minute);
-
-                            await _supabaseService.createLoanRequest(
-                              roomCode: selectedRoom.split(' - ').first,
-                              roomName: selectedRoom.split(' - ').last,
-                              purpose: purposeController.text.isEmpty ? 'Praktikum Mandiri Mahasiswa' : purposeController.text,
-                              returnTime: returnDt,
-                            );
-
-                            if (context.mounted) {
-                              Navigator.of(ctx).pop();
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  backgroundColor: AppTheme.success,
-                                  behavior: SnackBarBehavior.floating,
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                                  content: Row(
-                                    children: const [
-                                      Icon(Icons.check_circle_rounded, color: Colors.white, size: 20),
-                                      SizedBox(width: 10),
-                                      Text('Pengajuan Terkirim ke Database Supabase! Menunggu Maker.', style: TextStyle(fontWeight: FontWeight.w600)),
-                                    ],
-                                  ),
-                                ),
-                              );
-                              _loadLoans();
-                            }
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppTheme.primaryBlue,
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                          ),
-                          icon: const Icon(Icons.send_rounded, size: 18),
-                          label: const Text('Kirim Pengajuan Peminjaman', style: TextStyle(fontWeight: FontWeight.w700)),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          );
-        },
-      ),
+      rosterItem: rosterItem,
+      onLoanSubmitted: _loadLoans,
     );
   }
 
@@ -566,7 +353,7 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
                       if (_showRoster) ...[
                         const SizedBox(height: 18),
                         RosterDigitalWidget(
-                          onBorrowKey: (room) => _openNewLoanDialog(room),
+                          onBorrowKey: (item) => _openNewLoanDialog(item),
                           userProdi: widget.user.prodi,
                           lockUserProdi: true,
                         ),
